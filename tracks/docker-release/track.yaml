@@ -1,0 +1,27 @@
+# Track (lộ trình). Đặc tả đầy đủ: CONTENT-SPECIFICATION §3.1
+# https://github.com/hcmute-dsc/learning-hub-docs/blob/main/docs/product/CONTENT-SPECIFICATION.md
+#
+# Chạy `node tools/init-track.mjs <slug> "<tên track>" <github-của-bạn>` một lần sau khi tạo
+# repo từ template: lệnh đó đổi slug, tên, maintainer và sinh uid mới cho mọi file.
+
+# Khóa của track trong database. Sinh một lần, KHÔNG BAO GIỜ đổi (đổi là mất tiến độ học).
+uid: 01a23996-8265-7f34-94e5-e4d7baa747c6
+slug: docker-release
+title: "Docker: phát hành image và bên trong Docker"
+summary: "Dành cho người đã xong Docker nâng cao: ghim image bằng digest, build một image cho cả máy Intel/AMD lẫn ARM, phát hành lên GHCR và Docker Hub, rồi nhìn vào bên trong Docker: Engine API, socket và orchestration."
+language: vi
+level: advanced
+estimatedHours: 9
+tags: [docker, buildx, registry, devops]
+outcomes:
+  - "Ghim image bằng digest và giải thích image index, manifest"
+  - "Build và push một image cho cả linux/amd64 lẫn linux/arm64 bằng Buildx"
+  - "Phát hành cùng một image lên GHCR và Docker Hub, chọn image nền đáng tin"
+  - "Gọi Docker Engine API và giải thích vì sao mở Docker socket là nguy hiểm"
+  - "Giải thích orchestration và đọc hiểu một hệ nhiều service"
+maintainers: [github:TienNHM]
+license: CC-BY-SA-4.0
+position: 340
+modules:
+  - 01-release-images
+  - 02-under-the-hood

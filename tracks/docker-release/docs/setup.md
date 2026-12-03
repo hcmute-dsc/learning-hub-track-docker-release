@@ -1,0 +1,97 @@
+Làm các bước dưới đây **một lần**, trước bài học đầu tiên. Nếu đã cài Docker cho track [Docker nâng cao](https://learn.hcmute-dsc.io.vn/tracks/docker-intermediate), bạn chỉ cần làm [mục 3](#3-tự-kiểm-tra) và [mục 4](#4-đăng-nhập-registry), mất khoảng 10 phút.
+
+Track này coi như bạn đã xong hai track **Docker và Compose cơ bản** và **Docker nâng cao**: biết viết Dockerfile multi-stage, `ARG`, `ENTRYPOINT`, Buildx, Compose và quét image bằng Trivy. Quên chỗ nào thì bài học có link về đúng bài cũ.
+
+## 1. Chuẩn bị chung
+
+**Terminal.** Trên Windows, track này dùng **PowerShell** (mở Start, gõ "PowerShell"; Windows Terminal hiển thị tiếng Việt tốt hơn). macOS và Linux dùng **Terminal**. Lệnh nào khác nhau giữa hai loại, bài học hiện thành các tab **Windows / macOS / Linux**: chọn tab đúng máy bạn rồi chép lệnh.
+
+Trên Windows, **đừng dùng Git Bash** để gõ lệnh Docker: Git Bash tự đổi đường dẫn bắt đầu bằng `/` thành đường dẫn Windows, làm lệnh `-v` và `-w` báo lỗi lạ.
+
+**Git.**
+
+- **Windows**: tải [Git for Windows](https://git-scm.com/download/win), giữ các lựa chọn mặc định.
+- **macOS**: chạy `xcode-select --install` trong Terminal.
+- **Ubuntu**: `sudo apt install git`.
+
+Rồi khai báo tên và email. Git ghi chúng vào mỗi commit; thiếu thì commit báo lỗi `Author identity unknown`. Dùng email của tài khoản GitHub:
+
+```bash
+git config --global user.name "Tên của bạn"
+git config --global user.email "email-github-cua-ban@example.com"
+```
+
+**Tài khoản GitHub** ([đăng ký](https://github.com/signup)): image của bạn được đưa lên GHCR (GitHub Container Registry) bằng tài khoản này. Tham gia **Discord của CLB** để hỏi bài.
+
+**Trình soạn thảo:** [VS Code](https://code.visualstudio.com/).
+
+**Không cần cài Go.** Chương trình `hello-go` được build trong container.
+
+**Mấy lệnh khác nhau trên Windows** (gặp trong bài thì quay lại đây):
+
+| Việc | macOS / Linux | Windows PowerShell |
+| --- | --- | --- |
+| gọi HTTP | `curl` | `curl.exe` (gõ `curl` sẽ ra một lệnh khác của PowerShell) |
+| đặt biến môi trường | `export X=1` | `$env:X = "1"` |
+
+## 2. Cài hoặc cập nhật Docker
+
+**Máy cần:** RAM 8 GB trở lên, ổ đĩa trống ít nhất 15 GB. Bài đọc hiểu `example-voting-app` ở [chương 2](../modules/02-under-the-hood/exercises/voting-app-reading/statement.md) build năm service, cần khoảng 2 GB RAM trống.
+
+- **Windows, macOS:** dùng [Docker Desktop](https://docs.docker.com/desktop/) **bản mới** (đã cài thì mở Docker Desktop → **Check for updates**). Cách cài từ đầu (WSL2, chip Apple) xem tab **Chuẩn bị máy** của [track cơ bản](https://learn.hcmute-dsc.io.vn/tracks/docker-basics).
+- **Linux:** [Docker Engine](https://docs.docker.com/engine/install/) bản mới cùng gói `docker-buildx-plugin` và `docker-compose-plugin`.
+
+**Build nhiều nền tảng trên Linux ([chương 1](../modules/01-release-images/lessons/02-multi-platform.md)).** Docker Desktop có sẵn giả lập QEMU. Docker Engine trên Linux cần cài một lần:
+
+```bash
+docker run --privileged --rm tonistiigi/binfmt --install all
+```
+
+**Đọc hiểu:** `--privileged` cho container quyền cài bộ giả lập vào kernel của máy; `--install all` cài giả lập cho mọi loại CPU (arm64, riscv64…). Chỉ chạy lệnh này với image bạn tin, như image của chính nhóm Docker ở đây.
+
+## 3. Tự kiểm tra
+
+```bash
+docker version --format '{{.Server.Version}}'
+docker compose version
+docker buildx version
+docker run --rm hello-world
+```
+
+Kết quả mong đợi:
+
+- dòng đầu là số phiên bản Engine từ `25` trở lên;
+- `Docker Compose version v2.23` trở lên (máy mới có thể hiện `v5.x`, cũng được);
+- `github.com/docker/buildx v0.x …`;
+- `Hello from Docker!`.
+
+**Đọc hiểu:** `docker version` in phiên bản của client (lệnh `docker`) và server (Docker Engine); `--format` chỉ lấy phiên bản server. Hai lệnh `version` sau kiểm tra plugin Compose và Buildx. `hello-world` kiểm tra cả chuỗi từ lệnh tới kernel.
+
+## 4. Đăng nhập registry
+
+**GHCR (bắt buộc, [chương 1](../modules/01-release-images/lessons/01-digest-and-pinning.md)).** Dùng lại Personal Access Token (classic) quyền `write:packages` như chương 7 của track cơ bản, đăng nhập bằng `docker login ghcr.io`. Không dán token vào bài nộp hay Discord.
+
+**Docker Hub (tùy chọn, bài ["Docker Hub và GHCR"](../modules/01-release-images/lessons/03-docker-hub-vs-ghcr.md)).** Phần đánh dấu **[Tùy chọn: tài khoản]** cần tài khoản Docker miễn phí ([đăng ký](https://app.docker.com/signup)). Không có tài khoản vẫn hoàn thành được track.
+
+Phần đánh dấu **[Tùy chọn: máy mạnh]** cần nhiều RAM hoặc CPU. Máy yếu thì đọc và làm phần nhẹ hơn mà bài gợi ý, hoặc dùng GitHub Codespaces như ghi ở tab **Chuẩn bị máy** của [track cơ bản](https://learn.hcmute-dsc.io.vn/tracks/docker-basics).
+
+## 5. Khi bị lỗi
+
+| Lỗi | Cách sửa |
+| --- | --- |
+| `Cannot connect to the Docker daemon` | Docker Desktop chưa chạy: mở nó, chờ **Engine running** |
+| `exec format error` khi chạy image arm64 trên Linux | Chưa cài giả lập: chạy lệnh `tonistiigi/binfmt` ở [mục 2](#2-cài-hoặc-cập-nhật-docker) |
+| `denied` khi push lên GHCR | Chưa `docker login ghcr.io`, hoặc token thiếu quyền `write:packages` |
+| Chữ tiếng Việt trong PowerShell bị lỗi | Dùng Windows Terminal, hoặc chạy `chcp 65001` |
+
+## 6. Hỏi ở đâu
+
+**Không có câu hỏi nào là ngớ ngẩn.** Mentor viết track này vì muốn bạn hỏi. Câu bạn đang thắc mắc, chắc chắn có người khác cũng đang thắc mắc.
+
+- **Hỏi chung:** kênh Discord của track Docker trên server CLB. Hỏi ở đây thì người khác cũng học được từ câu trả lời.
+- **Hỏi riêng:** ngại hỏi trước mọi người thì nhắn riêng (DM) cho mentor trên Discord: **@TienNHM**. Hỏi riêng cũng hoàn toàn bình thường.
+- **Sau khi nộp bài:** trả lời ngay trong mục "Trao đổi với mentor" dưới nhận xét của bài.
+
+Mọi người trong CLB theo [Quy tắc ứng xử](https://github.com/hcmute-dsc/.github/blob/master/CODE_OF_CONDUCT.md): không ai được chê câu hỏi của bạn, và câu hỏi riêng được giữ kín. Bị đối xử không đúng thì nhắn riêng Ban chủ nhiệm trên Discord.
+
+Khi hỏi, gửi kèm: bạn đang ở bài nào, lệnh đã chạy, và ảnh chụp lỗi. Nếu lỗi có mật khẩu hay token thì **che phần đó** trước khi gửi.
