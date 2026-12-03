@@ -159,7 +159,7 @@ flowchart LR
 
 ## 7. Ngoài thực tế
 
-Nhóm hiếm khi build nhiều nền tảng trên laptop: CI (ví dụ GitHub Actions, track `actions-docker` chương 7) build mỗi khi merge vào `main`. Cross-compile giúp CI nhanh và rẻ. Nhờ vậy người dùng Mac, người dùng Windows và máy chủ ARM giá rẻ đều chạy cùng một tag.
+Nhóm hiếm khi build nhiều nền tảng trên laptop: CI (ví dụ GitHub Actions) build mỗi khi merge vào `main`. Cross-compile giúp CI nhanh và rẻ. Nhờ vậy người dùng Mac, người dùng Windows và máy chủ ARM giá rẻ đều chạy cùng một tag.
 
 ## 8. Khi bị lỗi
 
